@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OWLWATCH /// SOC Command Node</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700&display=swap"
+        rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="owlwatch-root">
+
+        <div class="c2-header">
+            <div class="c2-title">OWLWATCH <span>///</span> SOC TIER 1 NODE</div>
+            <div class="c2-status-bar align-items-center">
+                <span class="live">● MONITORING</span>
+                <span>INTEL: VIRUSTOTAL</span>
+                <span>AI CORE: GEMINI 2.5</span>
+                <div class="form-check form-switch m-0 p-0 d-flex align-items-center gap-2">
+                    <input class="form-check-input m-0" type="checkbox" role="switch" id="autoMitigateSwitch"
+                        style="cursor: pointer; border-color: var(--neon-blue); background-color: transparent;">
+                    <label class="form-check-label" for="autoMitigateSwitch"
+                        style="cursor: pointer; color: var(--danger-red); margin-top: 2px;">AUTO-MITIGATE</label>
+                </div>
+            </div>
+            <div class="c2-clock" id="clock">--:--:--</div>
+        </div>
+
+        <div class="tab-row" style="padding-left: 20px; border-bottom: 1px solid var(--border-main);">
+            <button class="c2-tab active" onclick="switchMainTab('overview', this)">OVERVIEW</button>
+            <button class="c2-tab" onclick="switchMainTab('alerts', this)">ALERTS & DFIR</button>
+        </div>
+
+        <div class="main-wrapper" style="position: relative;">
+
+            <div id="main-overview" style="display: block; width: 100%; height: 100%; overflow-y: auto; padding: 20px;">
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div class="card"
+                            style="background: var(--bg-panel); border: 1px solid var(--border-main); color: var(--neon-blue);">
+                            <div class="card-body text-center">
+                                <h5 class="card-title"
+                                    style="color: var(--text-muted); font-size: 12px; letter-spacing: 2px;">TOTAL ALERTS
+                                </h5>
+                                <h2 id="stat-total" style="font-family: 'Orbitron', monospace; font-size: 32px;">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card"
+                            style="background: var(--bg-panel); border: 1px solid var(--border-main); color: var(--danger-red);">
+                            <div class="card-body text-center">
+                                <h5 class="card-title"
+                                    style="color: var(--text-muted); font-size: 12px; letter-spacing: 2px;">
+                                    CRITICAL/HIGH THREATS</h5>
+                                <h2 id="stat-critical" style="font-family: 'Orbitron', monospace; font-size: 32px;">0
+                                </h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card"
+                            style="background: var(--bg-panel); border: 1px solid var(--border-main); color: var(--warning-yel);">
+                            <div class="card-body text-center">
+                                <h5 class="card-title"
+                                    style="color: var(--text-muted); font-size: 12px; letter-spacing: 2px;">TOP AFFECTED
+                                    NODE</h5>
+                                <h2 id="stat-top-node" style="font-family: 'Orbitron', monospace; font-size: 24px;">N/A
+                                </h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="card" style="background: var(--bg-panel); border: 1px solid var(--border-main);">
+                            <div class="card-header"
+                                style="background: transparent; border-bottom: 1px dashed var(--border-main); color: var(--text-muted); font-size: 12px; letter-spacing: 2px;">
+                                THREAT DISTRIBUTION BY LEVEL</div>
+                            <div class="card-body"
+                                style="height: 300px; display: flex; justify-content: center; align-items: center;">
+                                <canvas id="levelChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card" style="background: var(--bg-panel); border: 1px solid var(--border-main);">
+                            <div class="card-header"
+                                style="background: transparent; border-bottom: 1px dashed var(--border-main); color: var(--text-muted); font-size: 12px; letter-spacing: 2px;">
+                                TOP ACTIVE AGENTS</div>
+                            <div class="card-body" style="height: 300px;">
+                                <canvas id="agentChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="main-alerts" style="display: none; width: 100%; height: 100%; flex-direction: column;">
+                <div class="owlwatch-center">
+                    <div class="panel-header">// INCOMING ALERT STREAM</div>
+
+                    <table class="table-soc">
+                        <thead>
+                            <tr>
+                                <th style="width: 12%;">TIMESTAMP</th>
+                                <th style="width: 12%;">TARGET NODE</th>
+                                <th style="width: 8%;">LEVEL</th>
+                                <th style="width: 8%;">SIG.ID</th>
+                                <th style="width: 35%;">PAYLOAD TRACE</th>
+                                <th style="width: 10%;">AI SYNC</th>
+                                <th style="width: 15%;">AI CONCLUSION</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for alert in alerts %}
+                            <tr class="soc-row"
+                                onclick="openAlertPanel('{{ alert[0] }}', '{{ alert[1] }}', '{{ alert[2] }}', '{{ alert[4] }}', '{{ alert[3] }}', '{{ alert[5] }}')">
+                                <td>{{ alert[1] }}</td>
+                                <td><span class="agent-badge">{{ alert[4] }}</span></td>
+                                <td>
+                                    {% if alert[8] >= 10 %}
+                                    <span class="rule-badge"
+                                        style="background: rgba(255, 51, 102, 0.1); color: var(--danger-red); border-color: rgba(255, 51, 102, 0.3);">L{{
+                                        alert[8] }}</span>
+                                    {% elif alert[8] >= 5 %}
+                                    <span class="rule-badge"
+                                        style="background: rgba(255, 204, 0, 0.1); color: var(--warning-yel); border-color: rgba(255, 204, 0, 0.3);">L{{
+                                        alert[8] }}</span>
+                                    {% else %}
+                                    <span class="rule-badge"
+                                        style="background: rgba(0, 240, 255, 0.1); color: var(--neon-blue); border-color: rgba(0, 240, 255, 0.3);">L{{
+                                        alert[8] }}</span>
+                                    {% endif %}
+                                </td>
+                                <td><span class="rule-badge">{{ alert[2] }}</span></td>
+                                <td style="font-size: 11px;">{{ alert[3] }}</td>
+                                <td>
+                                    {% if alert[5] == 'Analyzed' %}
+                                    <span class="status-ok">[✓] SYNCED</span>
+                                    {% else %}
+                                    <span class="status-err">[!] FAILED</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if alert[9] == 'True Positive' %}
+                                    <span class="status-err fw-bold">{{ alert[9] }}</span>
+                                    {% elif alert[9] == 'False Positive' %}
+                                    <span class="status-ok" style="opacity: 0.8;">{{ alert[9] }}</span>
+                                    {% else %}
+                                    <span style="color: var(--text-muted);">{{ alert[9] }}</span>
+                                    {% endif %}
+                                </td>
+
+                                <div id="ai-raw-{{ alert[0] }}" class="d-none">{{ alert[6] }}</div>
+                                <div id="log-raw-{{ alert[0] }}" class="d-none">{{ alert[7] }}</div>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="alertDetailPanel">
+        <div class="offcanvas-header d-flex justify-content-between align-items-start">
+            <div style="max-width: 85%; word-break: break-word;">
+                <div class="c2-title" style="font-size: 11px;">THREAT <span>///</span> ANALYSIS</div>
+                <div id="panelAlertDesc" style="color: #fff; font-size: 13px; margin-top: 5px;"></div>
+                <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">
+                    <span id="panelAlertTime"></span> | NODE: <span id="panelAlertAgent" class="text-info"></span>
+                </div>
+            </div>
+            <button type="button" class="btn-close-cyber" data-bs-dismiss="offcanvas">[ X ]</button>
+        </div>
+
+        <div class="tab-row">
+            <button class="c2-tab active" onclick="switchTab('ai-intel', this)">AI INTEL</button>
+            <button class="c2-tab" onclick="switchTab('raw-data', this)">RAW LOG</button>
+            <button class="c2-tab" onclick="switchTab('dfir', this)">DFIR TOOLKIT</button>
+        </div>
+
+        <div id="tab-ai-intel" class="tab-content active" style="flex: 1; overflow-y: auto;">
+            <div class="terminal-area">
+                <div class="t-line"><span class="t-time">[SYS]</span> <span class="t-info">Querying VirusTotal
+                        API...</span> <span id="vt-score-display" class="status-err fw-bold ms-2">N/A ENGINES
+                        DETECTED</span></div>
+                <div class="t-line mt-2 mb-3">
+                    <button class="cmd-btn btn-warning-cyber" id="btn-block-ip"
+                        style="padding: 4px 10px; font-size: 9px;" onclick="executeAction('block_ip')">> BLOCK THREAT
+                        IP</button>
+                </div>
+                <hr class="t-sep">
+                <div class="t-line"><span class="t-time">[AI]</span> <span class="t-info">Gemini Analysis Report:</span>
+                </div>
+
+                <div id="panelAiContent" class="ai-markdown mt-2 p-3"
+                    style="background: rgba(0, 240, 255, 0.02); border: 1px solid var(--border-main);">
+                </div>
+                <div id="panelSuggestedRule" style="display:none;" class="mt-4">
+                    <div class="t-line"><span class="t-time">[SYS]</span> <span class="t-info">Suggested Wazuh
+                            Rule:</span></div>
+                    <div class="ai-markdown mt-2 p-3 position-relative"
+                        style="background: rgba(0, 240, 255, 0.02); border: 1px solid var(--border-main);">
+                        <pre
+                            style="background: transparent; border: none; padding: 0; margin-bottom: 0; overflow-x: auto;"><code id="ruleCodeBlock" style="color: #8faec2; font-size: 12px; font-family: monospace; white-space: pre-wrap; word-wrap: break-word;"></code></pre>
+                        <button id="btnCopyRule" class="cmd-btn"
+                            style="position: absolute; top: 10px; right: 10px; padding: 4px 10px; font-size: 10px; z-index: 10;">>
+                            COPY RULE</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-raw-data" class="tab-content" style="display: none; flex: 1; overflow-y: auto;">
+            <div class="terminal-area">
+                <div class="t-line"><span class="t-time">[SYS]</span> <span class="t-info">Dumping Sysmon JSON
+                        payload...</span></div>
+                <hr class="t-sep">
+                <pre id="panelRawLog"
+                    style="color: #6a9ab8; font-size: 11px; white-space: pre-wrap; word-wrap: break-word;"></pre>
+            </div>
+        </div>
+
+        <div id="tab-dfir" class="tab-content" style="display: none; flex: 1; overflow-y: auto;">
+            <div class="terminal-area">
+                <div class="t-line"><span class="t-time">[SYS]</span> <span class="t-info">Reconstructing process
+                        tree...</span></div>
+                <hr class="t-sep">
+                <div id="dfir-process-tree" style="font-size: 11px; color: #8faec2;">
+                    <!-- Dynamically populated -->
+                </div>
+
+                <hr class="t-sep mt-4">
+                <div class="t-line"><span class="t-time">[SYS]</span> <span class="t-info">Super Timeline
+                        (Forensics):</span></div>
+                <div id="dfir-timeline" style="font-size: 11px; color: #8faec2; margin-top: 10px;"
+                    class="d-flex flex-column gap-2">
+                    <!-- Dynamically populated -->
+                </div>
+
+                <hr class="t-sep mt-4">
+                <div class="t-line"><span class="t-time">[SYS]</span> <span class="t-info">Forensic Artifact
+                        Retrieval:</span></div>
+                <div class="mt-2 d-flex flex-column gap-2">
+                    <button id="btn-pull-mft" class="cmd-btn" style="text-align: left;" onclick="mockAdvancedDFIR()">>
+                        PULL_MFT_RECORD</button>
+                    <button id="btn-dump-memory" class="cmd-btn" style="text-align: left;"
+                        onclick="mockAdvancedDFIR()">> DUMP_MEMORY_IMAGE</button>
+                </div>
+                <div id="dfir-cmd-output" class="mt-3"></div>
+            </div>
+        </div>
+
+        <div
+            style="padding: 15px 20px; border-top: 1px solid var(--border-light); background: #020406; display: flex; justify-content: space-between; align-items: center;">
+            <div class="footer-group-left">
+                <button class="cmd-btn" id="btn-ticket"
+                    onclick="window.open('/api/export/ticket/' + currentAlertId, '_blank')">> EXPORT TICKET</button>
+                <button class="cmd-btn" id="btn-word"
+                    onclick="window.open('/api/export/word/' + currentAlertId, '_blank')">> EXPORT WORD</button>
+                <button class="cmd-btn" id="btn-drop" onclick="executeAction('drop')">> DROP (FP)</button>
+            </div>
+            <div class="footer-group-right">
+                <button class="cmd-btn btn-danger-cyber" id="btn-isolate" onclick="executeAction('isolate')">> ISOLATE
+                    NODE</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+
+</html>

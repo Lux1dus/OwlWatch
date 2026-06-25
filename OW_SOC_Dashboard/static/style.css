@@ -1,0 +1,394 @@
+/* ========================================================= */
+/* Bảng màu Blue Team SOC                                    */
+/* ========================================================= */
+        :root {
+            --bg-deep: #030608;
+            --bg-panel: #060b10;
+            --border-main: #0c314a;
+            --border-light: #165078;
+            --neon-blue: #00f0ff;
+            --neon-blue-dim: #0088aa;
+            --text-muted: #4a7b9c;
+            --danger-red: #ff3366;
+            --warning-yel: #ffcc00;
+            --success-grn: #00ff99;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg-deep);
+            color: var(--neon-blue);
+            font-family: 'Share Tech Mono', monospace;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            overflow: hidden;
+        }
+
+        /* Khung viền tổng (C2 Root) */
+        .owlwatch-root {
+            background: var(--bg-panel);
+            height: 100%;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-light);
+            position: relative;
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.05);
+        }
+
+        /* ========================================================= */
+/* Hiệu ứng nhiễu sóng (Scanlines)                           */
+/* ========================================================= */
+        .owlwatch-root::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 240, 255, 0.02) 2px, rgba(0, 240, 255, 0.02) 4px);
+            pointer-events: none;
+            z-index: 1000;
+            /* Nổi lên trên cùng */
+        }
+
+        /* ========================================================= */
+/* Phần Header                                               */
+/* ========================================================= */
+        .c2-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            background: #04090d;
+            border-bottom: 1px solid var(--border-light);
+            flex-shrink: 0;
+        }
+
+        .c2-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: var(--neon-blue);
+            text-transform: uppercase;
+        }
+
+        .c2-title span {
+            color: var(--danger-red);
+        }
+
+        .c2-status-bar {
+            display: flex;
+            gap: 20px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .c2-status-bar .live {
+            color: var(--neon-blue);
+            animation: blink 1.2s step-end infinite;
+        }
+
+        @keyframes blink {
+            50% {
+                opacity: 0;
+            }
+        }
+
+        .c2-clock {
+            font-size: 12px;
+            color: var(--neon-blue);
+            font-family: 'Orbitron', monospace;
+        }
+
+        /* ========================================================= */
+/* Bố cục chính (Main Layout)                                */
+/* ========================================================= */
+        .main-wrapper {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* ========================================================= */
+/* Bảng Alert (Center Panel)                                 */
+/* ========================================================= */
+        .owlwatch-center {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: transparent;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .panel-header {
+            padding: 8px 12px;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: var(--neon-blue-dim);
+            border-bottom: 1px solid var(--border-main);
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            font-family: 'Orbitron', monospace;
+        }
+
+        /* Bảng phong cách Terminal */
+        .table-soc {
+            color: var(--text-muted);
+            width: 100%;
+            font-size: 12px;
+        }
+
+        .table-soc th {
+            color: var(--neon-blue-dim);
+            border-bottom: 1px dashed var(--border-light);
+            padding: 12px 10px;
+            font-weight: normal;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .table-soc td {
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border-main);
+            vertical-align: middle;
+            color: #b0d1e8;
+        }
+
+        .soc-row {
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .soc-row:hover {
+            background: rgba(0, 240, 255, 0.05);
+            border-left: 2px solid var(--neon-blue);
+        }
+
+        /* Nhãn hiệu (Badges) */
+        .agent-badge {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 2px;
+            background: #071926;
+            color: var(--neon-blue);
+            border: 1px solid var(--border-light);
+        }
+
+        .rule-badge {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 2px;
+            background: rgba(255, 51, 102, 0.1);
+            color: var(--danger-red);
+            border: 1px solid rgba(255, 51, 102, 0.3);
+        }
+
+        .status-ok {
+            color: var(--success-grn);
+            text-shadow: 0 0 5px rgba(0, 255, 153, 0.3);
+        }
+
+        .status-err {
+            color: var(--danger-red);
+            text-shadow: 0 0 5px rgba(255, 51, 102, 0.3);
+        }
+
+        /* ========================================================= */
+/* Offcanvas (Right Panel Threat Intel)                      */
+/* ========================================================= */
+        .offcanvas-end {
+            width: 650px !important;
+            background: #04080c;
+            border-left: 1px solid var(--border-light);
+            color: var(--neon-blue);
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .offcanvas-header {
+            background: #020406;
+            border-bottom: 1px solid var(--border-light);
+            padding: 15px 20px;
+        }
+
+        .btn-close-cyber {
+            background: transparent;
+            border: none;
+            color: var(--danger-red);
+            font-size: 1.2rem;
+            cursor: pointer;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .btn-close-cyber:hover {
+            color: #ff6688;
+            text-shadow: 0 0 8px var(--danger-red);
+        }
+
+        /* Tabs phong cách LabRAT */
+        .tab-row {
+            display: flex;
+            border-bottom: 1px solid var(--border-main);
+            background: #030508;
+            flex-shrink: 0;
+        }
+
+        .c2-tab {
+            padding: 10px 20px;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            border-bottom: 2px solid transparent;
+            transition: color 0.15s;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .c2-tab:hover {
+            color: var(--neon-blue);
+        }
+
+        .c2-tab.active {
+            color: var(--neon-blue);
+            border-bottom: 2px solid var(--neon-blue);
+            text-shadow: 0 0 5px var(--neon-blue);
+        }
+
+        /* ========================================================= */
+/* Khu vực Terminal bên trong Offcanvas                      */
+/* ========================================================= */
+        .terminal-area {
+            padding: 15px 20px;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #a4c5db;
+        }
+
+        .ai-markdown h1,
+        .ai-markdown h2,
+        .ai-markdown h3 {
+            color: var(--neon-blue);
+            font-size: 14px;
+            margin-top: 15px;
+            font-family: 'Orbitron', monospace;
+            text-transform: uppercase;
+            border-bottom: 1px dashed var(--border-main);
+            padding-bottom: 5px;
+        }
+
+        .ai-markdown strong {
+            color: var(--warning-yel);
+        }
+
+        .t-line {
+            margin-bottom: 4px;
+        }
+
+        .t-time {
+            color: var(--text-muted);
+            font-size: 10px;
+            margin-right: 8px;
+        }
+
+        .t-info {
+            color: var(--neon-blue-dim);
+        }
+
+        .t-cmd {
+            color: var(--success-grn);
+        }
+
+        .t-sep {
+            border: none;
+            border-top: 1px dashed var(--border-main);
+            margin: 10px 0;
+        }
+
+        /* Nút bấm Cyber (Cyber Buttons) */
+        .cmd-btn {
+            background: #071926;
+            border: 1px solid var(--neon-blue-dim);
+            color: var(--neon-blue);
+            padding: 8px 15px;
+            font-family: 'Orbitron', monospace;
+            font-size: 10px;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .cmd-btn:hover {
+            background: #0a2438;
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+        }
+
+        .cmd-btn.btn-danger-cyber {
+            border-color: var(--danger-red);
+            color: var(--danger-red);
+        }
+
+        .cmd-btn.btn-danger-cyber:hover {
+            background: rgba(255, 51, 102, 0.1);
+            box-shadow: 0 0 10px rgba(255, 51, 102, 0.2);
+        }
+
+        .cmd-btn.btn-warning-cyber {
+            border-color: var(--warning-yel);
+            color: var(--warning-yel);
+        }
+
+        .cmd-btn.btn-warning-cyber:hover {
+            background: rgba(255, 204, 0, 0.1);
+            box-shadow: 0 0 10px rgba(255, 204, 0, 0.2);
+        }
+
+        .footer-group-left {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .footer-group-right {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        /* ========================================================= */
+/* Tùy chỉnh thanh cuộn Cyberpunk (Custom Scrollbar)         */
+/* ========================================================= */
+        /* Chỉ hỗ trợ các trình duyệt WebKit (Chrome, Edge, Safari) */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        /* Nền thanh cuộn trong suốt để không chiếm không gian */
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        /* Cục cuộn (thumb) hiển thị mờ mặc định để luôn nhìn thấy được vị trí cuộn */
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 240, 255, 0.15);
+            border-radius: 3px;
+        }
+
+        /* Khi rà chuột trực tiếp lên cục cuộn thì nó sáng rực lên */
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--neon-blue);
+        }
